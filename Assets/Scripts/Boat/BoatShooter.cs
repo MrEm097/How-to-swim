@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class BoatShooter : MonoBehaviour
 {
-    public Bullet bulletPrefab;
-    public Transform firePoint;
+    public Bullet bulletPrefab; // префаб пули, который будет вылетать из лодки
+    public Transform firePoint; // место, откуда вылетают пули
     public float fireRate = 2f;   // выстрелов в секунду
-    public float range = 8f;
+    public float range = 8f; // Это радиус, в котором лодка видит врагов и стреляет в них
 
     float nextShot;
 

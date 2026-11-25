@@ -143,6 +143,7 @@ GameObject:
   - component: {fileID: 2059348046203092728}
   - component: {fileID: 1826012062877219874}
   - component: {fileID: 9191950085124157989}
+  - component: {fileID: 8765674091363017621}
   m_Layer: 0
   m_Name: Shark_0
   m_TagString: Enemy
@@ -305,8 +306,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.17671192}
-  m_Size: {x: 0.5613723, y: 1.4550147}
+  m_Offset: {x: 0, y: 0.14681953}
+  m_Size: {x: 0.5613723, y: 1.3066629}
   m_Direction: 0
 --- !u!114 &2059348046203092728
 MonoBehaviour:
@@ -320,11 +321,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a3e95b79e83f58489e5fe31a721d7c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveForce: 8
+  moveForce: 6.5
   turnSpeed: 150
   angleOffset: -90
   damage: 1
-  biteCooldown: 5
+  biteCooldown: 1
   knockback: 5
 --- !u!114 &1826012062877219874
 MonoBehaviour:
@@ -339,11 +340,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 3
-  destroyOnDeath: 1
-  dropPrefab: {fileID: 0}
+  destroyOnDeath: 0
+  dropPrefab: {fileID: 936463298065183233, guid: cbcc2de87e6f13b429b1bba0aba809bb, type: 3}
   onDeath:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 8765674091363017621}
+        m_TargetAssemblyTypeName: EnemyDeath, Assembly-CSharp
+        m_MethodName: Sink
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &9191950085124157989
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -363,3 +376,22 @@ MonoBehaviour:
   speed: 6
   amplitude: 10
   delay: 0.6
+--- !u!114 &8765674091363017621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8646389923658428226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5710842db0dfc0a48806fc4fed61d929, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bloodPrefab: {fileID: 7362062546992618911, guid: b59a944b9d257ed4abb0e1b0828d2fc6, type: 3}
+  disableOnDeath:
+  - {fileID: 2059348046203092728}
+  sinkTime: 1.5
+  endScale: 0.4
+  spin: 90
+  endColor: {r: 0.1, g: 0.2, b: 0.4, a: 0}
