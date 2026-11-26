@@ -8,6 +8,13 @@ public class UIJuice : MonoBehaviour
     private Coroutine shakeRoutine;
     private Coroutine popRoutine;
 
+    public float baseScale = 1f;   // НОВОЕ (рядом с полями)
+
+    void Update()                  // НОВОЕ
+    {
+        if (popRoutine == null) rt.localScale = Vector3.one * baseScale;
+    }
+
     void Awake()
     {
         rt = (RectTransform)transform;
@@ -53,10 +60,11 @@ public class UIJuice : MonoBehaviour
         {
             t += Time.unscaledDeltaTime;
             float k = t / duration;   // 0 -> 1
-            float scale = 1f + amount * Mathf.Sin(k * Mathf.PI * 3f) * (1f - k);
+            float scale = baseScale * (1f + amount * Mathf.Sin(k * Mathf.PI * 3f) * (1f - k));
             rt.localScale = Vector3.one * scale;
             yield return null;
         }
-        rt.localScale = Vector3.one;
+        rt.localScale = Vector3.one * baseScale;
+        popRoutine = null;
     }
 }
