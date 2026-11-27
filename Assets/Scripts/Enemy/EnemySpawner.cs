@@ -1,38 +1,78 @@
 using UnityEngine;
 
+// Один тип врага в списке спавна
+[System.Serializable]
+public class SpawnEntry
+{
+    public GameObject prefab;
+    public int unlockLevel = 0; // с какого уровня враг начинает появляться (0 = с самого начала)
+    public int weight = 1;      // чем больше, тем чаще встречается
+}
+
 public class EnemySpawner : MonoBehaviour
 {
-    public GameObject[] enemyPrefabs;   // сюда потом добавим осьминога
+    public SpawnEntry[] enemies;
     public Transform player;
     public float spawnInterval = 3f;
     public float spawnRadius = 12f;     // расстояние от лодки, должно быть за краем экрана
     public int maxEnemies = 5;
 
-    public float minSpawnDistance = 4f;  // НОВОЕ: ближе этого к лодке не спавним
-    public float edgeMargin = 1.5f;      // НОВОЕ: не ближе этого к краю пропасти
-    Abyss abyss;                         // НОВОЕ
+    [Header("Рост сложности")]
+    public int extraEnemiesPerLevel = 2;       // +врагов в лимит за каждый уровень
+    public float intervalPerLevel = 0.85f;     // интервал каждый уровень умножается на это (меньше = чаще)
 
-    void Start() { abyss = FindFirstObjectByType<Abyss>(); }   // НОВОЕ
+    public float minSpawnDistance = 4f;  // ближе этого к лодке не спавним
+    public float edgeMargin = 1.5f;      // не ближе этого к краю пропасти
+    Abyss abyss;
 
     float timer;
+    int level;
+
+    void Start() { abyss = FindFirstObjectByType<Abyss>(); }
+
+    // Повесь на LevelSystem -> On Level Up
+    public void LevelUp()
+    {
+        level++;
+    }
 
     void Update()
     {
         if (!player) return;
 
         timer += Time.deltaTime;
-        if (timer < spawnInterval) return;
+        if (timer < spawnInterval * Mathf.Pow(intervalPerLevel, level)) return;
         timer = 0;
 
-        if (GameObject.FindGameObjectsWithTag("Enemy").Length >= maxEnemies) return;
+        if (GameObject.FindGameObjectsWithTag("Enemy").Length >= maxEnemies + level * extraEnemiesPerLevel) return;
 
-        Vector2 dir = Random.insideUnitCircle.normalized;
+        GameObject prefab = PickEnemy();
+        if (prefab == null) return;
+
         Vector2 pos;
         if (!TryGetSpawnPoint(out pos)) return;
-        GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
         Instantiate(prefab, pos, Quaternion.identity);
     }
-    bool TryGetSpawnPoint(out Vector2 pos)   // НОВОЕ
+
+    // выбирает врага по весам среди тех, кто уже открылся на этом уровне
+    GameObject PickEnemy()
+    {
+        int total = 0;
+        foreach (SpawnEntry e in enemies)
+            if (e.prefab != null && level >= e.unlockLevel) total += e.weight;
+        if (total <= 0) return null;
+
+        int roll = Random.Range(0, total);
+        foreach (SpawnEntry e in enemies)
+        {
+            if (e.prefab == null || level < e.unlockLevel) continue;
+            roll -= e.weight;
+            if (roll < 0) return e.prefab;
+        }
+        return null;
+    }
+
+    bool TryGetSpawnPoint(out Vector2 pos)
     {
         for (int i = 0; i < 20; i++)
         {

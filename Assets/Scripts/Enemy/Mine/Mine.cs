@@ -14,6 +14,10 @@ public class Mine : MonoBehaviour
     [SerializeField] float breathe = 0.05f;     // «дыхание» размера: будто мина то всплывает, то тонет
     [SerializeField] float tilt = 0f;           // покачивание в градусах (0 = угол не меняется)
 
+    [Header("Круги на воде")]
+    [SerializeField] GameObject ripplePrefab;   // префаб Ripple (LineRenderer + скрипт Ripple)
+    [SerializeField] float rippleInterval = 0.7f; // как часто появляется новое кольцо
+
     [Header("Взрыв")]
     [SerializeField] GameObject explosionPrefab; // префаб с партиклами
     [SerializeField] float blastRadius = 2f;     // в этом радиусе лодка получает урон
@@ -26,6 +30,7 @@ public class Mine : MonoBehaviour
     Quaternion baseRotation;
     float phase;
     float age;
+    float rippleTimer;
     bool armed;    // мина уже всплыла и может взорваться от удара
     bool exploded;
 
@@ -38,6 +43,7 @@ public class Mine : MonoBehaviour
         baseScale = transform.localScale;
         baseRotation = transform.rotation;
         phase = Random.value * 100f; // чтобы все мины качались по-разному
+        rippleTimer = Random.value * rippleInterval; // чтобы кольца у разных мин не шли синхронно
     }
 
     void Update()
@@ -65,6 +71,23 @@ public class Mine : MonoBehaviour
 
         transform.localScale = baseScale * surfaceScale * (1f + Mathf.Sin(t * 1.7f) * breathe);
         transform.rotation = baseRotation * Quaternion.Euler(0f, 0f, Mathf.Sin(t * 0.9f) * tilt);
+
+        // --- круги на воде ---
+        if (!exploded && ripplePrefab != null)
+        {
+            rippleTimer -= Time.deltaTime;
+            if (rippleTimer <= 0f)
+            {
+                SpawnRipple();
+                rippleTimer = rippleInterval * Random.Range(0.8f, 1.2f); // небольшой разброс, чтобы не было «метронома»
+            }
+        }
+    }
+
+    void SpawnRipple()
+    {
+        // без родителя: кольцо остаётся в воде, а мину сносит дальше
+        Instantiate(ripplePrefab, transform.position, Quaternion.identity);
     }
 
     // Лодка врезалась в мину: мина «умирает», срабатывает Health.onDeath -> Explode()

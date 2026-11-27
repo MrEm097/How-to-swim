@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 8833277851514665384}
   - component: {fileID: 8346294710378118807}
   - component: {fileID: 4632024278353077778}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Mine_0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -85,7 +85,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.024, y: 0.992}
+  m_Size: {x: 9.17, y: 9.18}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -202,6 +202,8 @@ MonoBehaviour:
   driftSpeed: 0.8
   breathe: 0.05
   tilt: 0
+  ripplePrefab: {fileID: 2204316300393465200, guid: 18da60bda2bd5be4f8961e9dabe37c41, type: 3}
+  rippleInterval: 0.8
   explosionPrefab: {fileID: 7772317885700252115, guid: 437cdfbe723706b4cbcdf8d993373ab4, type: 3}
   blastRadius: 2
   damage: 1
