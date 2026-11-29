@@ -22,6 +22,7 @@ public class Abyss : MonoBehaviour
 
     float checkTimer;
     bool retreating;   // барьер уходит: притяжение и гибель выключены
+    bool bossMode;     // идёт бой с боссом: бездна лодку не топит (держит её SpiralPull)
 
     void Update()
     {
@@ -68,6 +69,12 @@ public class Abyss : MonoBehaviour
         Radius = to;
     }
 
+    // Вызывает BossFight, когда начинается бой: бездна больше не топит лодку
+    public void BossMode()
+    {
+        bossMode = true;
+    }
+
     // Повесь на BossFight -> On Abyss Retreat
     public void Retreat()
     {
@@ -90,7 +97,7 @@ public class Abyss : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (retreating) return;                // барьер уходит: лодку больше не тянет и не топит
+        if (retreating || bossMode) return;    // барьер уходит или идёт босс: лодку не тянет и не топит
         if (boatHealth.Current <= 0) return;   // лодка уже тонет
 
         Vector2 fromCenter = boatRb.position - Center;

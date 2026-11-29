@@ -17,6 +17,7 @@ public class BossFight : MonoBehaviour
     [SerializeField] SpiralPull spiralPull;
     [SerializeField] Slider bossBar;        // полоска здоровья кракена, можно оставить пустой
     [SerializeField] GameObject winPanel;   // копия GameOverPanel с текстом победы (выключена)
+    [SerializeField] BarShake hpBarShake;   // BarShake на полоске здоровья игрока, можно оставить пустым
 
     [Header("Время")]
     [SerializeField] float clearTime = 2.5f;      // сколько кракен «съедает» мобов и мины
@@ -29,6 +30,12 @@ public class BossFight : MonoBehaviour
     [SerializeField] float startInward = 0.05f;   // скорость сползания к пасти в начале боя
     [SerializeField] float endInward = 1f;        // и через timeLimit секунд
     [SerializeField] float eatDistance = 2.5f;    // ближе этого к центру кракен съедает лодку (≈ радиус коллайдера кракена + 0.5)
+
+    [Header("Здоровье и тряска")]
+    [SerializeField] float drainRate = 0.04f;     // доля текущего ХП, которая уходит за секунду (0.04 = 4%/с)
+    [SerializeField] float minHealth = 0.3f;      // ниже этого убывание не опускает (не убивает)
+    [SerializeField] float shakeMin = 1f;         // тряска полоски (пиксели) вдали от пасти
+    [SerializeField] float shakeMax = 12f;        // и у самой пасти
 
     public UnityEvent onAbyssRetreat; // сюда повесим Abyss.Retreat
 
@@ -54,6 +61,11 @@ public class BossFight : MonoBehaviour
         defeated = true;
     }
 
+    void Shake(float s)
+    {
+        if (hpBarShake != null) hpBarShake.Strength = s;
+    }
+
     IEnumerator BossRoutine()
     {
         // на последнем уровне ещё открыто меню апгрейдов: ждём, пока игрок выберет
@@ -61,6 +73,10 @@ public class BossFight : MonoBehaviour
 
         BoatMovement boat = FindFirstObjectByType<BoatMovement>();
         Health boatHealth = boat != null ? boat.GetComponent<Health>() : null;
+
+        // НОВОЕ: во время боя реген отключён
+        Regen regen = boat != null ? boat.GetComponent<Regen>() : null;
+        if (regen != null) regen.enabled = false;
 
         // 1. спавн прекращается, мобов «съедает» кракен
         if (enemySpawner != null) enemySpawner.enabled = false;
@@ -78,6 +94,11 @@ public class BossFight : MonoBehaviour
         float startHp = krakenHealth.Current;
         if (bossBar != null) bossBar.gameObject.SetActive(true);
 
+        // бой начался: бездна больше не топит лодку (у кромки её держит SpiralPull)
+        Abyss abyss = FindFirstObjectByType<Abyss>();
+        if (abyss != null) abyss.BossMode();
+        float arena = abyss != null ? abyss.Radius : 6f;
+
         // 3. бой: водоворот затягивает лодку по спирали к пасти, с каждой секундой крепче
         float t = 0f;
         while (!defeated)
@@ -85,6 +106,7 @@ public class BossFight : MonoBehaviour
             if (boatHealth != null && boatHealth.Current <= 0f)
             {
                 spiralPull.Strength = 0f; // лодка уже утонула
+                Shake(0f);
                 yield break;
             }
 
@@ -93,13 +115,28 @@ public class BossFight : MonoBehaviour
             spiralPull.InwardSpeed = Mathf.Lerp(startInward, endInward, t / timeLimit);
             if (bossBar != null) bossBar.value = krakenHealth.Current / startHp;
 
+            float dist = boat != null ? Vector2.Distance(boat.transform.position, kraken.transform.position) : arena;
+
+            // ХП плавно утекает: процент от текущего, поэтому чем меньше ХП, тем медленнее; со временем боя чуть быстрее
+            if (boatHealth != null)
+                boatHealth.Drain(boatHealth.Current * drainRate * (1f + t / timeLimit) * Time.deltaTime, minHealth);
+
+            // полоска трясётся весь бой, у пасти сильнее
+            float closeness = 1f - Mathf.Clamp01((dist - eatDistance) / Mathf.Max(arena - eatDistance, 0.1f));
+            Shake(Mathf.Lerp(shakeMin, shakeMax, closeness));
+
             // доплыла до пасти: кракен съедает лодку (Health.onDeath -> BoatDeath.Sink)
-            if (boat != null && boatHealth != null &&
-                Vector2.Distance(boat.transform.position, kraken.transform.position) < eatDistance)
+            if (boat != null && boatHealth != null && dist < eatDistance)
             {
                 boatHealth.TakeDamage(9999f);
-                spiralPull.Strength = 0f;
-                yield break;
+
+                // НОВОЕ: если лодка воскресла (или неуязвима), бой продолжается, водоворот тянет дальше
+                if (boatHealth.Current <= 0f)
+                {
+                    spiralPull.Strength = 0f;
+                    Shake(0f);
+                    yield break;
+                }
             }
 
             yield return null;
@@ -108,6 +145,7 @@ public class BossFight : MonoBehaviour
         // 4. победа: кракен уходит под воду, потом вода и барьер, потом панель
         kraken.tag = "Untagged";
         spiralPull.Strength = 0f;
+        Shake(0f);
         if (bossBar != null) bossBar.gameObject.SetActive(false);
 
         yield return StartCoroutine(kraken.Dive());

@@ -93,7 +93,13 @@ public class Mine : MonoBehaviour
     // Лодка врезалась в мину: мина «умирает», срабатывает Health.onDeath -> Explode()
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.collider.GetComponentInParent<BoatMovement>() == null) return;
+        BoatMovement boat = collision.collider.GetComponentInParent<BoatMovement>();
+        if (boat == null) return;
+
+        // улучшение «Отмычка»: не взрываемся, но остаёмся твёрдым предметом
+        BoatPerks perks = boat.GetComponent<BoatPerks>();
+        if (perks != null && perks.mineImmunity) return;
+
         GetComponent<Health>().TakeDamage(9999f);
     }
 

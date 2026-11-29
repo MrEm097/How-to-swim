@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbac8a7a09fe0f64280d9876cedbbfae, type: 3}
+  m_Name: Pierce Upgrade
+  m_EditorClassIdentifier: 
+  title: Pierce
+  description: 
+  icon: {fileID: -3919779002189068522, guid: 3f51334e014d39e47aab48dc5eb6ee62, type: 3}
+  extraTargets: 2

@@ -11,6 +11,7 @@ public class PearlMagnet : MonoBehaviour
     [SerializeField] private float startDelay = 1.2f;      // пауза, пока жемчужина прыгает и падает в воду
 
     private Transform boat;
+    private BoatPerks perks;
     private bool magnetized;
     private float speed;
     private float timer;
@@ -28,9 +29,14 @@ public class PearlMagnet : MonoBehaviour
         timer += Time.deltaTime;
         if (timer < startDelay) return;
 
+        // улучшение «Магнит» увеличивает радиус
+        float radius = magnetRadius;
+        if (perks == null) perks = boat.GetComponent<BoatPerks>();
+        if (perks != null && perks.magnetRadius > radius) radius = perks.magnetRadius;
+
         float distance = Vector2.Distance(transform.position, boat.position);
 
-        if (!magnetized && distance < magnetRadius)
+        if (!magnetized && distance < radius)
             magnetized = true;
 
         if (!magnetized) return;

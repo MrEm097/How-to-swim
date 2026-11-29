@@ -75,9 +75,9 @@ GameObject:
   - component: {fileID: 8930052036343208827}
   - component: {fileID: 2051541822542993185}
   - component: {fileID: 1308595860666873469}
-  - component: {fileID: 4856368684014822425}
   - component: {fileID: 331511450570605189}
   - component: {fileID: 9000177491970333037}
+  - component: {fileID: 4856368684014822425}
   m_Layer: 6
   m_Name: Squid (1)
   m_TagString: Enemy
@@ -196,25 +196,12 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
---- !u!114 &4856368684014822425
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 757854421865347648}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5710842db0dfc0a48806fc4fed61d929, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  bloodPrefab: {fileID: 7362062546992618911, guid: b59a944b9d257ed4abb0e1b0828d2fc6, type: 3}
-  disableOnDeath:
-  - {fileID: 331511450570605189}
-  sinkTime: 1.5
-  endScale: 0.4
-  spin: 90
-  endColor: {r: 0.1, g: 0.2, b: 0.4, a: 0}
+  extraLives: 0
+  reviveHealthPercent: 0.5
+  reviveInvulnTime: 2.5
+  lethalReviveInvulnTime: 1
+  safeRadiusPercent: 0.5
+  reviveEffect: {fileID: 0}
 --- !u!114 &331511450570605189
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -283,6 +270,25 @@ MonoBehaviour:
   jetFade: 0.6
   delay: 0.6
   rightOffset: 1
+--- !u!114 &4856368684014822425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 757854421865347648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5710842db0dfc0a48806fc4fed61d929, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bloodPrefab: {fileID: 7362062546992618911, guid: b59a944b9d257ed4abb0e1b0828d2fc6, type: 3}
+  disableOnDeath:
+  - {fileID: 331511450570605189}
+  sinkTime: 1.5
+  endScale: 0.4
+  spin: 90
+  endColor: {r: 0.1, g: 0.2, b: 0.4, a: 0}
 --- !u!1 &963978587351224496
 GameObject:
   m_ObjectHideFlags: 0

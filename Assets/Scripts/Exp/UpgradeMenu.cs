@@ -9,6 +9,7 @@ public class UpgradeMenu : MonoBehaviour
     [SerializeField] private GameObject panel;
     [SerializeField] private Button[] buttons;       // 3 кнопки
     [SerializeField] private TMP_Text[] buttonTexts; // текст на каждой кнопке
+    [SerializeField] private Image[] buttonIcons;    // Image-иконка на каждой кнопке
 
     private List<UpgradeSO> pool;
     private GameObject boat;
@@ -39,6 +40,7 @@ public class UpgradeMenu : MonoBehaviour
 
             buttons[i].gameObject.SetActive(true);
             buttonTexts[i].text = upgrade.title + "\n" + upgrade.description;
+            buttonIcons[i].sprite = upgrade.icon;
             buttons[i].onClick.RemoveAllListeners();
             buttons[i].onClick.AddListener(() => Choose(upgrade));
         }
